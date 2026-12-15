@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+concurrency:
+  group: ${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  # Fail instead of updating uv.lock when it is out of date.
+  UV_LOCKED: "1"
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version:
+          - "3.14"
+        os:
+          - ubuntu-latest
+          - macOS-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version-file: .tool-versions
+          python-version: ${{ matrix.python-version }}
+      - name: Install Dependencies
+        run: script/setup
+        shell: bash
+      - name: Test with Pytest
+        run: uv run pytest
+        shell: bash

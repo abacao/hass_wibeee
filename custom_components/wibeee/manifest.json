@@ -1,0 +1,20 @@
+{
+  "domain": "wibeee",
+  "name": "Wibeee",
+  "codeowners": [
+    "@luuuis"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "network",
+    "diagnostics"
+  ],
+  "documentation": "https://github.com/luuuis/hass_wibeee",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/luuuis/hass_wibeee/issues",
+  "requirements": [
+    "xmltodict>=1.0.4",
+    "lxml>=5.3.1,<7"
+  ],
+  "version": "4.3.6"
+}

@@ -1,5 +1,7 @@
 {
-    "name": "Wibeee - abacao",
+    "name": "Wibeee (and Mirubee) energy monitor",
     "render_readme": true,
-    "content_in_root": true
+    "zip_release": true,
+    "filename": "hass_wibeee.zip",
+    "homeassistant": "2025.1.0"
 }

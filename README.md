@@ -1,178 +1,165 @@
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge)](https://github.com/custom-components/hacs)
+[![hacs_badge](https://img.shields.io/badge/HACS-Default-yellow.svg?style=for-the-badge)](https://github.com/custom-components/hacs) [![GitHub release (latest by date)](https://img.shields.io/github/v/release/luuuis/hass_wibeee?label=Latest%20release&style=for-the-badge)](https://github.com/luuuis/hass_wibeee/releases) [![GitHub all releases](https://img.shields.io/github/downloads/luuuis/hass_wibeee/total?style=for-the-badge)](https://github.com/luuuis/hass_wibeee/releases)
+<!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
+[![All Contributors](https://img.shields.io/github/all-contributors/luuuis/hass_wibeee?color=ee8449&style=for-the-badge)](#contributors)
+<!-- ALL-CONTRIBUTORS-BADGE:END -->
 
-# Home Assistant: Wibeee Component
-![wibeee_logo](https://wibeee.com/wp-content/uploads/2018/09/logo.png)
+# Home Assistant: Wibeee (and Mirubee) energy monitor custom component
 
-This is a custom component developed original for its integration with Circuitor Wibeee (3 Phases)
+<img src="https://github.com/luuuis/hass_wibeee/assets/161006/f0a2e9c5-0f1c-46ee-b87b-b150c0f6f84b" width="300" alt="Wibeee logo"/>
 
-This concept has been proved on similar devices that are listed below:
+## Features
 
-| Device        | Model           | Link  |
-| ------------- |:-------------:| -----:|
-|Circuitor Wibeee| 3 phases | http://wibeee.circutor.com/index_en.html |
-|Circuitor Wibeee| 1 phase |  http://wibeee.circutor.com/index_en.html  |
-|Mirubee| Unknown models |  https://mirubee.com/es/3-productos |
+Integrates Wibeee and Mirubee energy monitoring devices into Home Assistant. Works with single and three-phase
+versions.
 
-# How it works
+### Sensors
 
-Once the devices are installed and connected to local wireless network, current energy consumption values are exposed in xml format, the URL of the exposed web service is:
+Provides the following sensors, one for each circuit using `l1`/`l2`/`l3` in the name and entity id. For three-phase
+devices there is an additional device and set of sensors containing the total readings across all phases.
 
-`http://<wibeee_ip>/en/status.xml`
+| Sensor                                            | Unit | Description                |
+|---------------------------------------------------|:----:|----------------------------|
+| `wibeee_<mac_addr>_l1_active_energy`              |  Wh  | Active Energy              |
+| `wibeee_<mac_addr>_l1_active_energy_produced`     |  Wh  | Active Energy Produced     |
+| `wibeee_<mac_addr>_l1_active_energy_consumed`     |  Wh  | Active Energy Consumed     |
+| `wibeee_<mac_addr>_l1_active_power`               |  W   | Active Power               |
+| `wibeee_<mac_addr>_l1_apparent_power`             |  VA  | Apparent Power             |
+| `wibeee_<mac_addr>_l1_capacitive_reactive_energy` | varh | Capacitive Reactive Energy |
+| `wibeee_<mac_addr>_l1_capacitive_reactive_power`  | var  | Capacitive Reactive Power  |
+| `wibeee_<mac_addr>_l1_frequency`                  |  Hz  | Frequency                  |
+| `wibeee_<mac_addr>_l1_inductive_reactive_energy`  | varh | Inductive Reactive Energy  |
+| `wibeee_<mac_addr>_l1_inductive_reactive_power`   | var  | Inductive Reactive Power   |
+| `wibeee_<mac_addr>_l1_reactive_power`             | var  | Reactive Power             |
+| `wibeee_<mac_addr>_l1_current`                    |  A   | Current                    |
+| `wibeee_<mac_addr>_l1_power_factor`               |  PF  | Power Factor               |
+| `wibeee_<mac_addr>_l1_phase_voltage`              |  V   | Phase Voltage              |
 
-Example XML are listed [here](https://github.com/abacao/hass_wibeee/tree/master/examples) in github repository
-
-
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-Use [HACS](https://hacs.xyz) or follow the manual instructions below.
+Use [HACS](https://hacs.xyz) (preferred) or follow the manual instructions below.
 
-### HACS
-Custom repository installation: 
-1. Open HACS
-2. Go to integrations
-3. On the top right corner, click on the 3 dots and select `Custom repositories`
-4. Add this repo URL `https://github.com/abacao/hass_wibeee` and select `Integration` as category.
-5. Install and follow the instructions of the manual installation from the 2nd bullet point onwards.
+### Installation using HACS
 
-# Home Assistant manual installation
+1. Open `Integrations` inside the HACS configuration.
+2. Click the + button in the bottom right corner, select `Wibeee (and Mirubee) energy monitor` and then `Install this repository in HACS`.
+3. Once installation is complete, restart Home Assistant
 
-1.- Clone repo into `<hass_folder>/custom_components`
-```
-git clone https://github.com/abacao/hass_wibeee.git <hass_folder>/custom_components/wibeee
-```
+<details>
+  <summary>Manual installation instructions</summary>
 
-2.- Add device to home assistant configuration file configuration.yaml
+### **Manual installation**
 
-```
-sensor:
-- platform: wibeee
-  host: 192.168.xx.xx
-```
+1. Download `hass_wibeee.zip` from the latest release in https://github.com/luuuis/hass_wibeee/releases/latest
+2. Unzip into `<hass_folder>/config/custom_components`
+    ```shell
+    $ unzip hass_wibeee.zip -d <hass_folder>/custom_components/wibeee
+    ```
+3. Restart Home Assistant
 
-Optional
-3.- Add new created sensors to groups.yaml
+</details>
+<!-- ha-marketplace:exclude-end -->
 
-```
-supplies_view:
-  view: yes
-  name: Supplies
-  #icon: mdi:network
-  entities:
-    - group.wibeee_phase1
-    - group.wibeee_phase2
-    - group.wibeee_phase3
-    - group.wibeee_phase4
-....
+# Configuration
 
-....
-wibeee_phase1:
-  name: 'Wibeee Phase 1'
-  entities:
-    - sensor.wibeee_phase1_active_energy
-    - sensor.wibeee_phase1_active_power
-    - sensor.wibeee_phase1_apparent_power
-    - sensor.wibeee_phase1_capacitive_reactive_energy
-    - sensor.wibeee_phase1_capacitive_reactive_power
-    - sensor.wibeee_phase1_frequency
-    - sensor.wibeee_phase1_inductive_reactive_energy
-    - sensor.wibeee_phase1_inductive_reactive_power
-    - sensor.wibeee_phase1_irms
-    - sensor.wibeee_phase1_power_factor
-    - sensor.wibeee_phase1_vrms
-wibeee_phase2:
-  name: 'Wibeee Phase 2'
-  entities:
-    - sensor.wibeee_phase2_active_energy
-    - sensor.wibeee_phase2_active_power
-    - sensor.wibeee_phase2_apparent_power
-    - sensor.wibeee_phase2_capacitive_reactive_energy
-    - sensor.wibeee_phase2_capacitive_reactive_power
-    - sensor.wibeee_phase2_frequency
-    - sensor.wibeee_phase2_inductive_reactive_energy
-    - sensor.wibeee_phase2_inductive_reactive_power
-    - sensor.wibeee_phase2_irms
-    - sensor.wibeee_phase2_power_factor
-    - sensor.wibeee_phase2_vrms
-wibeee_phase3:
-  name: 'Wibeee Phase 3'
-  entities:
-    - sensor.wibeee_phase3_active_energy
-    - sensor.wibeee_phase3_active_power
-    - sensor.wibeee_phase3_apparent_power
-    - sensor.wibeee_phase3_capacitive_reactive_energy
-    - sensor.wibeee_phase3_capacitive_reactive_power
-    - sensor.wibeee_phase3_frequency
-    - sensor.wibeee_phase3_inductive_reactive_energy
-    - sensor.wibeee_phase3_inductive_reactive_power
-    - sensor.wibeee_phase3_irms
-    - sensor.wibeee_phase3_power_factor
-    - sensor.wibeee_phase3_vrms
-wibeee_phase4:
-  name: 'Wibeee Phase 4 = Total'
-  entities:
-    - sensor.wibeee_phase4_active_energy
-    - sensor.wibeee_phase4_active_power
-    - sensor.wibeee_phase4_apparent_power
-    - sensor.wibeee_phase4_capacitive_reactive_energy
-    - sensor.wibeee_phase4_capacitive_reactive_power
-    - sensor.wibeee_phase4_frequency
-    - sensor.wibeee_phase4_inductive_reactive_energy
-    - sensor.wibeee_phase4_inductive_reactive_power
-    - sensor.wibeee_phase4_irms
-    - sensor.wibeee_phase4_power_factor
-    - sensor.wibeee_phase4_vrms
+Go to the `Integrations` page, click `Add Integration` and select the Wibeee integration or click the following button.
+
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=wibeee)
+
+![Configuration - Home Assistant 2021-12-29 01-08-21](https://user-images.githubusercontent.com/161006/147618048-25206d88-6f41-43db-8e0b-2a6ad9be1770.jpg)
+
+Enter the device's IP address and the integration will detect the meter's type before adding all available sensors to
+Home Assistant.
+
+![Configuration - Home Assistant 2021-12-29 01-09-26](https://user-images.githubusercontent.com/161006/147618112-cbf0890f-d36c-4509-9901-94b65cc69229.jpg)
+
+Optionally, configure extra template sensors for grid consumption and feed-in to use
+with [Home Energy Management](https://www.home-assistant.io/home-energy-management/).
+See [Sensor Examples](https://github.com/luuuis/hass_wibeee/wiki/Sensor-Examples) for suggested sensors that will help
+you get the most out of the integration.
+See [Sensor Examples](https://github.com/luuuis/hass_wibeee/wiki/Sensor-Examples)
+for suggested sensors that will help you get the most out of the integration.
+
+### 💡 Configuring Local Push
+
+Your Wibeee devices must be configured to send data to Home Assistant to work correctly with this integration. Without
+this configuration Home Assistant will not receive any sensors updates after the device has been configured. While
+previous versions of this integration implemented polling, this is no longer supported because it has proven unreliable
+and had a tendency to overwhelm the devices.
+
+#### Step 1: configure Server URL in Wibeee (REQUIRED)
+
+Open the Wibeee's configuration UI by going to the [Devices page](https://my.home-assistant.io/redirect/devices/) in Home
+Assistant, finding your Wibee device and clicking the **Visit** link. The default username is `user` and the default password
+is `user` if you have not changed them.
+
+Once there, navigate to **Advanced Options** update
+the **Server** section to contain the IP address of your Home Assistant.
+
+| Device page | Configuration UI |
+|-------------|-----------|
+| <img width="335" height="279" alt="Device page" src="https://github.com/user-attachments/assets/6446c65f-246a-4f8a-b00a-c2672d230537" /> | ![Wibeee Web UI](https://community-assets.home-assistant.io/original/4X/3/4/d/34d66a091cd79ce4d12b5a9cf53f41e4c4b49612.jpeg) |
+
+**Default**: Server URL is `nest-ingest.wibeee.com` and Server Port is 80  
+**After**: Server URL is the IP address of your HA instance and Server Port is 8600
+
+Click **Apply** to make Wibeee restart, after which it should start pushing data to the Wibeee integration within Home
+Assistant. If everything was done correctly sensor data should now update every few seconds.
+
+#### Step 2: select an upstream Cloud service (optional)
+
+In the integration's configuration under `Cloud service to upload data to` select one of the available options.
+
+* Choose **Local only** and the integration will listen for local push updates and will store them locally. Wibeee and
+  other apps will not display sensor data.
+* Choose **Wibeee Nest** and the integration will listen for local push updates and will send them to Wibeee Nest
+  after storing them locally. Wibeee and other apps can be used side by side with Home Assistant.
+* Choose one of the other Cloud services such as Iberdrola and SolarProfit to continue using their apps with Home
+  Assistant.
+
+<img width="400" alt="Wibeee integration options flow" src="https://github.com/user-attachments/assets/de6554ab-3b6a-426a-b244-21f714cf8ed0" />
+<img width="400" alt="Wibeee integration cloud service dropdown" src="https://github.com/user-attachments/assets/a8a990ba-efcd-4ef8-97ed-670a6a5ee230" />
+
+
+<!-- ha-marketplace:exclude-start -->
+# Development
+
+This project uses [uv](https://docs.astral.sh/uv/). Once uv is installed, set up the development environment and run the
+tests with:
+
+```bash
+script/setup
+uv run pytest
 ```
 
-# Set Logger in Home Assistant
+Some Home Assistant dependencies may be built from source, which requires a C compiler.
 
-To setup logger for this custom component add following lines to configuration.yaml
+# Contributors
 
-```
-logger:
-  default: warn
-  logs:
-    custom_components.wibeee.sensor: info
-```
+<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- prettier-ignore-start -->
+<!-- markdownlint-disable -->
+<table>
+  <tbody>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/luuuis"><img src="https://avatars.githubusercontent.com/u/161006?v=4?s=100" width="100px;" alt="Luis Miranda"/><br /><sub><b>Luis Miranda</b></sub></a><br /><a href="https://github.com/luuuis/hass_wibeee/commits?author=luuuis" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/juanjoSanz"><img src="https://avatars.githubusercontent.com/u/1581524?v=4?s=100" width="100px;" alt="juanjoSanz"/><br /><sub><b>juanjoSanz</b></sub></a><br /><a href="https://github.com/luuuis/hass_wibeee/commits?author=juanjoSanz" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="http://blog.bacao.pt/"><img src="https://avatars.githubusercontent.com/u/17479246?v=4?s=100" width="100px;" alt="André Bação"/><br /><sub><b>André Bação</b></sub></a><br /><a href="https://github.com/luuuis/hass_wibeee/commits?author=abacao" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/alnavasa"><img src="https://avatars.githubusercontent.com/u/458370?v=4?s=100" width="100px;" alt="Alnavasa"/><br /><sub><b>Alnavasa</b></sub></a><br /><a href="https://github.com/luuuis/hass_wibeee/commits?author=alnavasa" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/isaacrushworth2002"><img src="https://avatars.githubusercontent.com/u/140648036?v=4?s=100" width="100px;" alt="Isaac Rushworth"/><br /><sub><b>Isaac Rushworth</b></sub></a><br /><a href="https://github.com/luuuis/hass_wibeee/commits?author=isaacrushworth2002" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/ast3citos"><img src="https://avatars.githubusercontent.com/u/26896272?v=4?s=100" width="100px;" alt="Daniel M."/><br /><sub><b>Daniel M.</b></sub></a><br /><a href="https://github.com/luuuis/hass_wibeee/commits?author=ast3citos" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://www.reportingstandard.com/"><img src="https://avatars.githubusercontent.com/u/16385090?v=4?s=100" width="100px;" alt="Ignacio Hernandez-Ros"/><br /><sub><b>Ignacio Hernandez-Ros</b></sub></a><br /><a href="https://github.com/luuuis/hass_wibeee/commits?author=IgnacioHR" title="Code">💻</a></td>
+    </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/edurenye"><img src="https://avatars.githubusercontent.com/u/6824576?v=4?s=100" width="100px;" alt="Eduard Reñé Claramunt"/><br /><sub><b>Eduard Reñé Claramunt</b></sub></a><br /><a href="https://github.com/luuuis/hass_wibeee/commits?author=edurenye" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/misa1515"><img src="https://avatars.githubusercontent.com/u/61636045?v=4?s=100" width="100px;" alt="misa1515"/><br /><sub><b>misa1515</b></sub></a><br /><a href="#translation-misa1515" title="Translation">🌍</a></td>
+    </tr>
+  </tbody>
+</table>
 
-Possible log levels: info, debug, warn, ...
+<!-- markdownlint-restore -->
+<!-- prettier-ignore-end -->
+<!-- ha-marketplace:exclude-end -->
 
-# Example View in Home Assistant
 
-![hass_view](https://i.imgur.com/PL3Qr4L.png "Example View in Home Assistant")
-
-## ToDo
-
-There is a new project in Github, a CLI in Python for these devices that may be helpful for future integrations of this custom component:
-https://github.com/fquinto/pywibeee
-
-# Useful links
-
-Home Assistant community
-https://community.home-assistant.io/t/new-integration-energy-monitoring-device-circutor-wibeee/45276
-
-Original creator for this integration
-https://github.com/juanjoSanz/hass_wibeee
-
-## custom_components examples
-
-YR Sensor (async)
-https://github.com/home-assistant/home-assistant/blob/dev/homeassistant/components/yr/sensor.py
-
-RFLink Sensor (async)
-https://github.com/home-assistant/home-assistant/blob/dev/homeassistant/components/rflink/sensor.py
-
-Blueprint
-https://github.com/custom-components/blueprint/blob/master/custom_components/blueprint/sensor.py
-
-Youtube Sensor
-https://github.com/custom-components/youtube/blob/master/custom_components/youtube/sensor.py
-
-Linky Energy Sensor
-https://github.com/home-assistant/home-assistant/blob/dev/homeassistant/components/linky/sensor.py
-
-Other
-https://github.com/kstaniek/hass-ampio/blob/master/custom_components/sensor/ampio.py
-https://github.com/custom-components/sensor.versions/blob/master/custom_components/sensor/versions.py
-
-Solax (async)
-https://github.com/squishykid/home-assistant/blob/23ca4160036f26e9ad08729950ae496b0aabecd0/homeassistant/components/solax/sensor.py
+<!-- ALL-CONTRIBUTORS-LIST:END -->

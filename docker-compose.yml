@@ -1,0 +1,13 @@
+services:
+  home-assistant:
+    container_name: homeassistant_wibeee
+    image: ghcr.io/home-assistant/home-assistant:2026.3.0
+    environment:
+      - TZ=UTC
+    ports:
+      - "9123:8123"
+    volumes:
+      - ./config:/config
+      - ./custom_components:/config/custom_components
+    command: >
+      python -m homeassistant --config /config
